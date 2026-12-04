@@ -5,7 +5,6 @@ from .forms import ContactFrom
 from .models import Skill, Project, Education
 
 
-# Create your views here.
 def home(request):
     skills = Skill.objects.all()
     projects = Project.objects.all()
@@ -27,26 +26,40 @@ def contact_view(request):
             access_key = os.environ.get('WEB3FORMS_ACCESS_KEY')
 
             if not access_key:
-                error_message = 'Server configuration error: access key missing.'
+                error_message = 'Service configuration error. Please try again later.'
             else:
                 payload = {
                     'access_key': access_key,
                     'name': form.cleaned_data.get('name', ''),
                     'email': form.cleaned_data.get('email', ''),
+                    'subject': form.cleaned_data.get('subject', 'New Portfolio Message'),
                     'message': form.cleaned_data.get('message', ''),
+                }
+                headers = {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'User-Agent': 'Mozilla/5.0',
                 }
                 try:
                     response = requests.post(
                         'https://api.web3forms.com/submit',
-                        data=payload,
+                        json=payload,
+                        headers=headers,
                         timeout=10,
                     )
-                    result = response.json()
-                    if response.status_code == 200 and result.get('success'):
-                        return redirect('home')
-                    error_message = 'Message send nahi ho paya. Thodi der baad try karein.'
-                except requests.RequestException:
-                    error_message = 'Network issue ki wajah se message nahi bheja ja saka.'
+                    try:
+                        result = response.json()
+                    except ValueError:
+                        error_message = f'API returned status {response.status_code}.'
+                    else:
+                        if response.status_code == 200 and result.get('success'):
+                            return redirect('home')
+                        error_message = result.get(
+                            'message',
+                            f'Unable to send your message right now (status {response.status_code}).',
+                        )
+                except requests.RequestException as exc:
+                    error_message = f'Network error while sending your message: {exc}'
     else:
         form = ContactFrom()
 
