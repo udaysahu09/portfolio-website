@@ -42,6 +42,7 @@
                 const subjectInput = form.querySelector('[name="subject"]');
                 const messageInput = form.querySelector('[name="message"]');
                 const submitBtn = form.querySelector('button[type="submit"]');
+                const csrfToken = form.querySelector('[name="csrfmiddlewaretoken"]')?.value || "";
 
                 const payload = {
                     access_key: accessKey,
@@ -58,6 +59,22 @@
                 statusEl.textContent = "Sending...";
 
                 try {
+                    const dbRes = await fetch(window.location.pathname, {
+                        method: "POST",
+                        headers: {
+                            "X-CSRFToken": csrfToken,
+                            "X-Requested-With": "XMLHttpRequest",
+                            "Content-Type": "application/x-www-form-urlencoded"
+                        },
+                        body: new URLSearchParams(new FormData(form)).toString()
+                    });
+
+                    if (!dbRes.ok) {
+                        statusEl.style.color = "red";
+                        statusEl.textContent = "Please fill all required fields validly.";
+                        return;
+                    }
+
                     const response = await fetch("https://api.web3forms.com/submit", {
                         method: "POST",
                         headers: {
