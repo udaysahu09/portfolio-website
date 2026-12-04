@@ -9,11 +9,13 @@
 
     <h1>Contact Me</h1>
 
+    {% if error_message %}
+        <p style="color: red;">{{ error_message }}</p>
+    {% endif %}
+
     <form method="POST">
         {% csrf_token %}
-
         {{ form.as_p }}
-
         <button type="submit">Send Message</button>
     </form>
 
