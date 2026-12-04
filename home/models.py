@@ -1,5 +1,6 @@
 from django.db import models
 
+
 class Contact(models.Model):
     name = models.CharField(max_length=120)
     email = models.EmailField()
@@ -10,7 +11,7 @@ class Contact(models.Model):
     def __str__(self):
         return f"{self.name} - {self.subject}"
 
-        
+
 class Project(models.Model):
     title = models.CharField(max_length=200)
     description = models.TextField()
@@ -38,13 +39,3 @@ class Education(models.Model):
 
     def __str__(self):
         return f"{self.degree} - {self.institution}"
-
-
-class Contact(models.Model):
-    name = models.CharField(max_length=120)
-    email = models.EmailField()
-    message = models.TextField()
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    def __str__(self):
-        return f"{self.name} ({self.email})"
