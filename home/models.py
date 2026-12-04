@@ -1,41 +1,29 @@
-from django.db import models
+import os
+from django.shortcuts import render
+from .forms import ContactFrom
+from .models import Skill, Project, Education
 
 
-class Contact(models.Model):
-    name = models.CharField(max_length=120)
-    email = models.EmailField()
-    subject = models.CharField(max_length=200)
-    message = models.TextField()
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    def __str__(self):
-        return f"{self.name} - {self.subject}"
-
-
-class Project(models.Model):
-    title = models.CharField(max_length=200)
-    description = models.TextField()
-    tech_stack = models.CharField(max_length=200)
-    github_link = models.URLField(blank=True, null=True)
-
-    def __str__(self):
-        return self.title
+def home(request):
+    skills = Skill.objects.all()
+    projects = Project.objects.all()
+    education = Education.objects.all()
+    return render(
+        request,
+        'home/index.html',
+        {'skills': skills, 'projects': projects, 'education': education},
+    )
 
 
-class Skill(models.Model):
-    name = models.CharField(max_length=100)
-    category = models.CharField(max_length=100)
-
-    def __str__(self):
-        return self.name
-
-
-class Education(models.Model):
-    degree = models.CharField(max_length=200)
-    institution = models.CharField(max_length=200)
-    start_year = models.CharField(max_length=20)
-    end_year = models.CharField(max_length=20)
-    description = models.TextField(blank=True)
-
-    def __str__(self):
-        return f"{self.degree} - {self.institution}"
+def contact_view(request):
+    form = ContactFrom()
+    access_key = os.environ.get('WEB3FORMS_ACCESS_KEY', '')
+    return render(
+        request,
+        'home/contact.html',
+        {
+            'form': form,
+            'web3forms_access_key': access_key,
+            'error_message': None,
+        },
+    )
