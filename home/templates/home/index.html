@@ -226,8 +226,9 @@
                     <h5>{{ edu.institution }}</h5>
 
                     <p>{{ edu.start_year }} - {{ edu.end_year }}</p>
-
+                    {% if "B.Tech" not in edu.degree %}
                     <p>{{ edu.description }}</p>
+                    {% endif %}
 
                     {% if "B.Tech" in edu.degree %}
                     <p><strong>Current CGPA:</strong> 7.53 / 10</p>
